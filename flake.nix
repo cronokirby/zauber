@@ -15,13 +15,33 @@
         naersk' = pkgs.callPackage naersk {};
 
       in rec {
-        defaultPackage = naersk'.buildPackage {
-          src = ./.;
+        packages = {
+          default = naersk'.buildPackage {
+            src = ./.;
+          };
+        };
+
+        checks = {
+          check  = naersk'.buildPackage { src = ./.; mode = "check"; };
+          clippy = naersk'.buildPackage { src = ./.; mode = "clippy"; };
+          test   = naersk'.buildPackage {
+            src = ./.;
+            mode = "test";
+            nativeBuildInputs = [pkgs.cargo-nextest];
+            cargoTestCommands = _: ["cargo nextest run $cargo_test_options"];
+            override = {
+              buildPhase = ":";
+            };
+            doCheck = true;
+          };
         };
 
         devShell = pkgs.mkShell {
           nativeBuildInputs = with pkgs; [
             cargo
+            cargo-nextest
+            clippy
+            just
             rust-analyzer
             rustc
             rustfmt
