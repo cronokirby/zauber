@@ -1,0 +1,2 @@
+main : I32
+main = 1
