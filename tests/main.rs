@@ -2,7 +2,7 @@ macro_rules! expect {
     ($name:ident, $expected:expr) => {
         #[test]
         fn $name() {
-            let res = zauber::compile_and_run(include_str!(concat!(
+            let res = zauber::interpret(include_str!(concat!(
                 "examples/",
                 stringify!($name),
                 ".zbr"

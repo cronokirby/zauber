@@ -1,4 +1,4 @@
-/// Compile and run a program, returning the exit code it produced.
-pub fn compile_and_run(_input: &str) -> i32 {
+/// Interpret a program, returning the result.
+pub fn interpret(_input: &str) -> i32 {
     0
 }
