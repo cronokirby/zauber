@@ -4,8 +4,12 @@ use std::{iter::Peekable, str::CharIndices};
 pub enum Token<'a> {
     Ident(&'a str),
     Num(u64),
+    Do,
     Colon,
     Equals,
+    SemiColon,
+    RBrace,
+    LBrace,
 }
 
 struct Lexer<'a> {
@@ -21,7 +25,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    fn ident(&mut self, i: usize) -> Token<'a> {
+    fn ident(&mut self, i: usize) -> &'a str {
         let start = i;
         let mut end = start;
         while let Some((j, x)) = self.iter.peek() {
@@ -31,7 +35,7 @@ impl<'a> Lexer<'a> {
             }
             self.iter.next();
         }
-        Token::Ident(&self.code[start..end])
+        &self.code[start..end]
     }
 
     fn num(&mut self, i: usize) -> Token<'a> {
@@ -67,9 +71,25 @@ impl<'a> Iterator for Lexer<'a> {
                     self.iter.next();
                     break Some(Equals);
                 }
+                Some((_, ';')) => {
+                    self.iter.next();
+                    break Some(SemiColon);
+                }
+                Some((_, '}')) => {
+                    self.iter.next();
+                    break Some(RBrace);
+                }
+                Some((_, '{')) => {
+                    self.iter.next();
+                    break Some(LBrace);
+                }
                 Some((i, a)) if a.is_alphabetic() => {
                     self.iter.next();
-                    break Some(self.ident(i));
+                    let out = match self.ident(i) {
+                        "do" => Do,
+                        other => Ident(other),
+                    };
+                    break Some(out);
                 }
                 Some((i, a)) if a.is_ascii_digit() => {
                     self.iter.next();

@@ -1,0 +1,13 @@
+main : I32
+main = do {
+	a = do {
+		b = 2;
+		b
+	};
+	c = a;
+	do {
+		do {
+			c
+		}
+	}
+}

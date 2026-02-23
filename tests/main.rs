@@ -13,3 +13,4 @@ macro_rules! expect {
 }
 
 expect!(t_001, 1);
+expect!(t_002, 2);
